@@ -70,7 +70,7 @@
 <main>
   <div class="section-title">
     <h2>Book Your Free Counselling Session</h2>
-    <p>Share your details. Our team will contact you to confirm your appointment.</p>
+    <p>Share your details and choose an available 20-minute slot. Your appointment will be confirmed instantly.</p>
   </div>
 
   <div class="form-card">
@@ -110,22 +110,14 @@
             <option>Other / Need Career Guidance</option>
           </select>
         </div>
-        <div class="field full">
-          <label for="date">Preferred Counselling Date *</label>
+        <div class="field">
+          <label for="date">Counselling Date *</label>
           <input id="date" name="date" type="date" required>
         </div>
-        <div class="field full">
-          <label for="time">Preferred Time *</label>
-          <select id="time" name="time" required>
-            <option value="">Select preferred time</option>
-            <option>10:00 AM – 10:20 AM</option>
-            <option>11:00 AM – 11:20 AM</option>
-            <option>12:00 PM – 12:20 PM</option>
-            <option>2:00 PM – 2:20 PM</option>
-            <option>3:00 PM – 3:20 PM</option>
-            <option>4:00 PM – 4:20 PM</option>
-            <option>5:00 PM – 5:20 PM</option>
-            <option>6:00 PM – 6:20 PM</option>
+        <div class="field">
+          <label for="time">Available 20-Minute Slot (IST) *</label>
+          <select id="time" name="time" required disabled>
+            <option value="">Select a date first</option>
           </select>
         </div>
         <div class="field full">
@@ -135,7 +127,7 @@
         <div class="field full">
           <button type="submit">Request My Free Counselling Session →</button>
           <div id="status" class="status" role="status"></div>
-          <p class="note">Submitting this form requests an appointment; it does not confirm a slot. Our team will contact you to confirm availability. By submitting, you agree to be contacted by Finedge Training Institute regarding your enquiry.</p>
+          <p class="note">Available slots are checked against the Finedge counselling calendar. Your appointment is confirmed only after successful submission. By submitting, you agree to be contacted by Finedge Training Institute regarding your enquiry.</p>
         </div>
       </div>
     </form>
@@ -148,17 +140,148 @@
 
 <script>
   const dateInput = document.getElementById("date");
-  const today = new Date();
-  dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-    .toISOString().split("T")[0];
+  const timeInput = document.getElementById("time");
+  const form = document.getElementById("counsellingForm");
+  const statusBox = document.getElementById("status");
+  const submitButton = form.querySelector('button[type="submit"]');
 
-  document.getElementById("counsellingForm").addEventListener("submit", function(e) {
-    e.preventDefault();
-    const status = document.getElementById("status");
-    status.style.display = "block";
-    status.style.background = "#fff3cd";
-    status.style.color = "#775500";
-    status.textContent = "Your form is ready, but online submission is not connected yet. Please wait for our next setup step.";
+  // Use India time for the minimum selectable date.
+  const indiaToday = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit"
+  }).format(new Date());
+  dateInput.min = indiaToday;
+
+  function showStatus(message, type) {
+    statusBox.style.display = "block";
+    statusBox.style.background = type === "success" ? "#e8f7ee" : type === "error" ? "#fdecec" : "#fff3cd";
+    statusBox.style.color = type === "success" ? "#17633a" : type === "error" ? "#8b1e1e" : "#775500";
+    statusBox.textContent = message;
+  }
+
+  function toDisplayTime(label) {
+    const [hourText, minute] = label.split(":");
+    const hour = Number(hourText);
+    const suffix = hour >= 12 ? "PM" : "AM";
+    const hour12 = hour % 12 || 12;
+    return `${hour12}:${minute} ${suffix}`;
+  }
+
+  function addMinutesToLabel(label, minutes) {
+    const [h, m] = label.split(":").map(Number);
+    const total = h * 60 + m + minutes;
+    const endHour = Math.floor(total / 60);
+    const endMinute = total % 60;
+    return `${String(endHour).padStart(2, "0")}:${String(endMinute).padStart(2, "0")}`;
+  }
+
+  async function loadAvailableSlots() {
+    const selectedDate = dateInput.value;
+    timeInput.innerHTML = '<option value="">Loading available slots...</option>';
+    timeInput.disabled = true;
+    if (!selectedDate) {
+      timeInput.innerHTML = '<option value="">Select a date first</option>';
+      return;
+    }
+
+    showStatus("Checking live calendar availability...", "info");
+    try {
+      const response = await fetch(`/api/calendar-availability?date=${encodeURIComponent(selectedDate)}`, {
+        method: "GET", cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Could not load available slots.");
+
+      timeInput.innerHTML = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = data.slots && data.slots.length ? "Select an available time" : "No slots available — choose another date";
+      timeInput.appendChild(placeholder);
+
+      (data.slots || []).forEach(slot => {
+        const option = document.createElement("option");
+        option.value = slot.start;
+        const startLabel = slot.label;
+        const endLabel = addMinutesToLabel(startLabel, data.durationMinutes || 20);
+        option.textContent = `${toDisplayTime(startLabel)} – ${toDisplayTime(endLabel)} IST`;
+        timeInput.appendChild(option);
+      });
+      timeInput.disabled = !(data.slots && data.slots.length);
+      if (data.slots && data.slots.length) {
+        showStatus(`${data.slots.length} available appointment slots found for ${selectedDate}.`, "success");
+      } else {
+        showStatus("No appointments are available on this date. Sundays are closed; please choose another date.", "info");
+      }
+    } catch (error) {
+      timeInput.innerHTML = '<option value="">Availability could not be loaded</option>';
+      showStatus(error.message || "Unable to check availability. Please try again.", "error");
+    }
+  }
+
+  dateInput.addEventListener("change", loadAvailableSlots);
+
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    if (!timeInput.value) {
+      showStatus("Please select an available appointment slot.", "error");
+      return;
+    }
+
+    submitButton.disabled = true;
+    submitButton.textContent = "Confirming your appointment...";
+    showStatus("Submitting your booking. Please do not close this page.", "info");
+
+    const payload = {
+      full_name: document.getElementById("name").value.trim(),
+      mobile: document.getElementById("phone").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      qualification: document.getElementById("qualification").value,
+      programme: document.getElementById("programme").value,
+      career_goal: document.getElementById("message").value.trim() || "Not specified",
+      appointment_start: timeInput.value
+    };
+
+    try {
+      const response = await fetch("/api/book-counselling", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Booking could not be completed. Please refresh availability and try again.");
+      }
+
+      statusBox.style.display = "block";
+      statusBox.style.background = "#e8f7ee";
+      statusBox.style.color = "#17633a";
+      statusBox.replaceChildren();
+      const heading = document.createElement("strong");
+      heading.textContent = "Your counselling appointment is confirmed!";
+      const detail = document.createElement("p");
+      detail.textContent = `Booking reference: ${result.booking_id}. A calendar invitation has been sent to ${payload.email}.`;
+      const meet = document.createElement("a");
+      meet.href = result.google_meet_link;
+      meet.target = "_blank";
+      meet.rel = "noopener noreferrer";
+      meet.textContent = "Join Google Meet";
+      meet.style.display = "inline-block";
+      meet.style.marginTop = "8px";
+      meet.style.fontWeight = "bold";
+      statusBox.append(heading, detail, meet);
+      form.reset();
+      dateInput.min = indiaToday;
+      timeInput.innerHTML = '<option value="">Select a date first</option>';
+      timeInput.disabled = true;
+      submitButton.disabled = false;
+      submitButton.textContent = "Request My Free Counselling Session →";
+    } catch (error) {
+      showStatus(error.message || "Booking failed. Please try again.", "error");
+      submitButton.disabled = false;
+      submitButton.textContent = "Request My Free Counselling Session →";
+      // Refresh slots in case the selected time was just booked elsewhere.
+      if (dateInput.value) loadAvailableSlots();
+    }
   });
 </script>
 </body>

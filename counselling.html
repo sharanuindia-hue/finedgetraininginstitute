@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Book your free career counselling session with Finedge Training Institute. Explore banking, BFSI and Fintech career opportunities.">
+  <title>Free Career Counselling | Finedge Training Institute</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,sans-serif;color:#17243b;background:#f4f7fc}
+    header{background:#fff;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e8edf5}
+    .brand{font-size:23px;font-weight:800;color:#123b73}
+    .brand span{color:#f2a52b}
+    header a{color:#123b73;text-decoration:none;font-weight:bold}
+    .hero{background:linear-gradient(120deg,#092c59,#1765a9);color:white;padding:65px 7%;display:grid;grid-template-columns:1.2fr .8fr;gap:35px;align-items:center}
+    .hero h1{font-size:42px;line-height:1.15;margin:12px 0}
+    .hero p{font-size:18px;line-height:1.7;color:#e1edff}
+    .tag{display:inline-block;background:#ffffff20;padding:9px 14px;border-radius:30px}
+    .benefits{display:flex;flex-wrap:wrap;gap:12px;margin-top:25px}
+    .benefits span{background:#ffffff18;padding:11px 14px;border-radius:8px;font-size:14px}
+    .hero-card{background:#fff;color:#17345a;border-radius:16px;padding:28px;box-shadow:0 15px 40px #001a3b40}
+    .hero-card h2{margin-top:0;font-size:25px}
+    .hero-card p{color:#56677f;font-size:15px}
+    .free{font-size:30px;color:#13834b;font-weight:800}
+    main{max-width:1100px;margin:45px auto;padding:0 20px}
+    .section-title{text-align:center;margin-bottom:28px}
+    .section-title h2{font-size:30px;color:#123b73}
+    .form-card{background:#fff;border-radius:16px;padding:32px;box-shadow:0 8px 30px #18375b12}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    label{display:block;font-weight:700;font-size:14px;margin-bottom:8px}
+    input,select,textarea{width:100%;padding:13px;border:1px solid #d6deea;border-radius:8px;font-size:15px;background:#fff}
+    input:focus,select:focus,textarea:focus{outline:2px solid #8db7e8;border-color:#1765a9}
+    .field{margin-bottom:18px}
+    .full{grid-column:1/-1}
+    button{width:100%;padding:16px;border:0;border-radius:8px;background:#f0a329;color:#102d51;font-size:17px;font-weight:800;cursor:pointer}
+    button:hover{background:#e4971b}
+    .note{font-size:13px;color:#65758c;line-height:1.6;margin-top:15px}
+    .status{margin-top:15px;padding:12px;border-radius:8px;display:none}
+    footer{text-align:center;padding:28px;background:#092c59;color:#dce9f8;font-size:13px}
+    @media(max-width:700px){.hero{grid-template-columns:1fr;padding:45px 6%}.hero h1{font-size:33px}.grid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:16px 5%}.form-card{padding:22px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">FINEDGE<span>.</span></div>
+  <a href="https://www.finedgetraininginstitute.com/">Visit Website</a>
+</header>
+
+<section class="hero">
+  <div>
+    <span class="tag">FREE CAREER COUNSELLING</span>
+    <h1>Build Your Career in Banking & Financial Services</h1>
+    <p>Get expert guidance on BFSI career opportunities, professional training programmes and placement-oriented learning.</p>
+    <div class="benefits">
+      <span>✓ Career Guidance</span>
+      <span>✓ Programme Information</span>
+      <span>✓ Online Counselling</span>
+    </div>
+  </div>
+  <div class="hero-card">
+    <h2>Start with a conversation</h2>
+    <div class="free">100% FREE</div>
+    <p>Book a personal counselling session with Finedge Training Institute.</p>
+    <p>Duration: Approximately 20 minutes</p>
+    <p>Mode: Online</p>
+  </div>
+</section>
+
+<main>
+  <div class="section-title">
+    <h2>Book Your Free Counselling Session</h2>
+    <p>Share your details. Our team will contact you to confirm your appointment.</p>
+  </div>
+
+  <div class="form-card">
+    <form id="counsellingForm">
+      <div class="grid">
+        <div class="field">
+          <label for="name">Full Name *</label>
+          <input id="name" name="name" required placeholder="Enter your full name">
+        </div>
+        <div class="field">
+          <label for="phone">Mobile Number *</label>
+          <input id="phone" name="phone" type="tel" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number">
+        </div>
+        <div class="field">
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" required placeholder="Enter your email">
+        </div>
+        <div class="field">
+          <label for="qualification">Highest Qualification *</label>
+          <select id="qualification" name="qualification" required>
+            <option value="">Select qualification</option>
+            <option>12th / PUC</option>
+            <option>Graduate</option>
+            <option>Postgraduate</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="programme">Programme Interested In *</label>
+          <select id="programme" name="programme" required>
+            <option value="">Select a programme</option>
+            <option>One-Year Banking Professional Programme</option>
+            <option>One-Month BFSI Professional Programme</option>
+            <option>Fintech + AI Certificate Programme</option>
+            <option>Investment Banking</option>
+            <option>Corporate Governance</option>
+            <option>Other / Need Career Guidance</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="date">Preferred Counselling Date *</label>
+          <input id="date" name="date" type="date" required>
+        </div>
+        <div class="field full">
+          <label for="time">Preferred Time *</label>
+          <select id="time" name="time" required>
+            <option value="">Select preferred time</option>
+            <option>10:00 AM – 10:20 AM</option>
+            <option>11:00 AM – 11:20 AM</option>
+            <option>12:00 PM – 12:20 PM</option>
+            <option>2:00 PM – 2:20 PM</option>
+            <option>3:00 PM – 3:20 PM</option>
+            <option>4:00 PM – 4:20 PM</option>
+            <option>5:00 PM – 5:20 PM</option>
+            <option>6:00 PM – 6:20 PM</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="message">Your Career Goal (Optional)</label>
+          <textarea id="message" name="message" rows="3" placeholder="Tell us briefly about your career goals"></textarea>
+        </div>
+        <div class="field full">
+          <button type="submit">Request My Free Counselling Session →</button>
+          <div id="status" class="status" role="status"></div>
+          <p class="note">Submitting this form requests an appointment; it does not confirm a slot. Our team will contact you to confirm availability. By submitting, you agree to be contacted by Finedge Training Institute regarding your enquiry.</p>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<footer>
+  © 2026 Finedge Training Institute | FINCAREER EDTECH TECHNOLOGIES PRIVATE LIMITED
+</footer>
+
+<script>
+  const dateInput = document.getElementById("date");
+  const today = new Date();
+  dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
+    .toISOString().split("T")[0];
+
+  document.getElementById("counsellingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const status = document.getElementById("status");
+    status.style.display = "block";
+    status.style.background = "#fff3cd";
+    status.style.color = "#775500";
+    status.textContent = "Your form is ready, but online submission is not connected yet. Please wait for our next setup step.";
+  });
+</script>
+</body>
+</html>

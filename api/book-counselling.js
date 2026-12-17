@@ -1,5 +1,6 @@
 
 const crypto = require("crypto");
+const nodemailer = require("nodemailer");
 
 const TIME_ZONE = "Asia/Kolkata";
 const SLOT_MINUTES = 20;
@@ -76,40 +77,56 @@ module.exports = async function handler(req, res) {
     }
   }
 
-  if (full_name.trim().length > 120 ||
-      mobile.trim().length > 20 ||
-      email.trim().length > 254 ||
-      qualification.trim().length > 150 ||
-      programme.trim().length > 150 ||
-      career_goal.trim().length > 2000) {
-    return res.status(400).json({ error: "One or more fields are too long" });
+  if (
+    full_name.trim().length > 120 ||
+    mobile.trim().length > 20 ||
+    email.trim().length > 254 ||
+    qualification.trim().length > 150 ||
+    programme.trim().length > 150 ||
+    career_goal.trim().length > 2000
+  ) {
+    return res.status(400).json({
+      error: "One or more fields are too long"
+    });
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-    return res.status(400).json({ error: "Invalid email address" });
+    return res.status(400).json({
+      error: "Invalid email address"
+    });
   }
 
   if (!/^[+0-9\s()-]{8,20}$/.test(mobile.trim())) {
-    return res.status(400).json({ error: "Invalid mobile number" });
+    return res.status(400).json({
+      error: "Invalid mobile number"
+    });
   }
 
   if (
     typeof appointment_start !== "string" ||
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00(?:\.\d{3})?(?:Z|[+-]\d{2}:\d{2})$/.test(appointment_start)
   ) {
-    return res.status(400).json({ error: "Invalid appointment time" });
+    return res.status(400).json({
+      error: "Invalid appointment time"
+    });
   }
 
   const startDate = new Date(appointment_start);
 
   if (Number.isNaN(startDate.getTime())) {
-    return res.status(400).json({ error: "Invalid appointment date" });
+    return res.status(400).json({
+      error: "Invalid appointment date"
+    });
   }
 
-  const endDate = new Date(startDate.getTime() + SLOT_MINUTES * 60000);
+  const endDate = new Date(
+    startDate.getTime() + SLOT_MINUTES * 60000
+  );
+
   const ist = getISTParts(startDate);
   const weekday = ist.weekday;
-  const localMinutes = Number(ist.hour) * 60 + Number(ist.minute);
+  const localMinutes =
+    Number(ist.hour) * 60 + Number(ist.minute);
 
   if (
     weekday === "Sun" ||
@@ -125,6 +142,7 @@ module.exports = async function handler(req, res) {
   }
 
   const base = `${SUPABASE_URL}/rest/v1`;
+
   const headers = {
     apikey: SUPABASE_SECRET_KEY,
     Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
@@ -136,7 +154,6 @@ module.exports = async function handler(req, res) {
 
   try {
     // Reserve the slot in Supabase first.
-    // The database overlap constraint prevents simultaneous bookings.
     const reservation = await fetch(
       `${base}/counselling_bookings`,
       {
@@ -161,7 +178,12 @@ module.exports = async function handler(req, res) {
 
     if (!reservation.ok) {
       const errorText = await reservation.text();
-      console.error("Reservation rejected:", reservation.status, errorText);
+
+      console.error(
+        "Reservation rejected:",
+        reservation.status,
+        errorText
+      );
 
       if (reservation.status === 409) {
         return res.status(409).json({
@@ -293,7 +315,11 @@ module.exports = async function handler(req, res) {
     const event = await eventResponse.json();
 
     if (!eventResponse.ok || !event.id) {
-      console.error("Google event creation failed:", event.error?.message);
+      console.error(
+        "Google event creation failed:",
+        event.error?.message
+      );
+
       throw new Error("Could not create Google Calendar appointment");
     }
 
@@ -329,6 +355,99 @@ module.exports = async function handler(req, res) {
 
     if (!confirmation.ok) {
       throw new Error("Could not confirm booking in database");
+    }
+
+    // Prepare appointment date and time for both notifications.
+    const appointmentDate = new Intl.DateTimeFormat("en-IN", {
+      timeZone: TIME_ZONE,
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    }).format(startDate);
+
+    const appointmentTime = new Intl.DateTimeFormat("en-IN", {
+      timeZone: TIME_ZONE,
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true
+    }).format(startDate);
+
+    // Send WhatsApp confirmation independently.
+    try {
+      const digits = mobile.replace(/\D/g, "");
+
+      const destination =
+        digits.length === 10 ? `+91${digits}` : `+${digits}`;
+
+      const whatsappResponse = await fetch(
+        "https://backend.aisensy.com/campaign/t1/api/v2",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            apiKey: process.env.AISENSY_API_KEY,
+            campaignName: "FINEDGE_COUNSELLING_CONFIRMATION",
+            destination,
+            userName: full_name.trim(),
+            source: "Finedge Website Counselling",
+            templateParams: [
+              full_name.trim(),
+              programme.trim(),
+              appointmentDate,
+              appointmentTime,
+              meetLink
+            ]
+          })
+        }
+      );
+
+      if (!whatsappResponse.ok) {
+        console.error(
+          "WhatsApp notification failed:",
+          whatsappResponse.status,
+          await whatsappResponse.text()
+        );
+      }
+    } catch (whatsappError) {
+      console.error(
+        "WhatsApp notification error:",
+        whatsappError.message
+      );
+    }
+
+    // Send candidate email confirmation independently.
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtp.titan.email",
+        port: 587,
+        secure: false,
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS
+        }
+      });
+
+      await transporter.sendMail({
+        from: `"Finedge Training Institute" <${process.env.EMAIL_USER}>`,
+        to: email.trim(),
+        subject: "Your Finedge Counselling Appointment is Confirmed",
+        text:
+          `Dear ${full_name.trim()},\n\n` +
+          `Your Finedge counselling appointment is confirmed.\n\n` +
+          `Programme: ${programme.trim()}\n` +
+          `Date: ${appointmentDate}\n` +
+          `Time: ${appointmentTime} IST\n` +
+          `Google Meet: ${meetLink}\n\n` +
+          `Please join using the Google Meet link at your scheduled time.\n\n` +
+          `Regards,\nFinedge Training Institute`
+      });
+    } catch (emailError) {
+      console.error(
+        "Email notification error:",
+        emailError.message
+      );
     }
 
     return res.status(201).json({
@@ -380,7 +499,10 @@ module.exports = async function handler(req, res) {
           );
         }
       } catch (cleanupError) {
-        console.error("Calendar cleanup failed:", cleanupError.message);
+        console.error(
+          "Calendar cleanup failed:",
+          cleanupError.message
+        );
       }
     }
 
@@ -394,7 +516,10 @@ module.exports = async function handler(req, res) {
           }
         );
       } catch (cleanupError) {
-        console.error("Reservation cleanup failed:", cleanupError.message);
+        console.error(
+          "Reservation cleanup failed:",
+          cleanupError.message
+        );
       }
     }
 

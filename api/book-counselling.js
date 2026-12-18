@@ -32,6 +32,57 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
+  // Temporary protected email test - does not create a booking.
+  if (req.body?.action === "email_test") {
+    const expectedToken = process.env.EMAIL_TEST_TOKEN;
+    const suppliedToken = req.body?.token || "";
+    const recipient = req.body?.to || "";
+
+    if (
+      !expectedToken ||
+      typeof suppliedToken !== "string" ||
+      suppliedToken.length !== expectedToken.length ||
+      !crypto.timingSafeEqual(
+        Buffer.from(suppliedToken),
+        Buffer.from(expectedToken)
+      )
+    ) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (
+      typeof recipient !== "string" ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)
+    ) {
+      return res.status(400).json({ error: "Invalid recipient email" });
+    }
+
+    try {
+      const transporter = nodemailer.createTransport({
+        host: "smtpout.secureserver.net",
+        port: 465,
+        secure: true,
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS
+        }
+      });
+
+      await transporter.sendMail({
+        from: `"Finedge Training Institute" <${process.env.EMAIL_USER}>`,
+        to: recipient,
+        subject: "Finedge SMTP Test",
+        text: "Your Finedge email delivery test was successful."
+      });
+
+      return res.status(200).json({ success: true, message: "Test email sent." });
+    } catch (error) {
+      console.error("SMTP test failed:", error.message);
+      return res.status(500).json({ success: false, error: "SMTP delivery failed." });
+    }
+  }
+
+  
   const {
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,

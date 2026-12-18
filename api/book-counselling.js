@@ -1,4 +1,3 @@
-
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 
@@ -32,8 +31,6 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  
-  
   const {
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
@@ -359,7 +356,7 @@ module.exports = async function handler(req, res) {
       throw new Error("Could not confirm booking in database");
     }
 
-    // Prepare appointment date and time for both notifications.
+    // Prepare appointment date and time for notifications.
     const appointmentDate = new Intl.DateTimeFormat("en-IN", {
       timeZone: TIME_ZONE,
       day: "numeric",
@@ -373,8 +370,7 @@ module.exports = async function handler(req, res) {
       minute: "2-digit",
       hour12: true
     }).format(startDate);
-
-    // Send WhatsApp confirmation independently.
+        // Send WhatsApp confirmation independently.
     try {
       const digits = mobile.replace(/\D/g, "");
 
@@ -423,8 +419,8 @@ module.exports = async function handler(req, res) {
     try {
       const transporter = nodemailer.createTransport({
         host: "smtpout.secureserver.net",
-       port: 465,
-secure: true,
+        port: 465,
+        secure: true,
         auth: {
           user: process.env.EMAIL_USER,
           pass: process.env.EMAIL_PASS
@@ -449,6 +445,47 @@ secure: true,
       console.error(
         "Email notification error:",
         emailError.message
+      );
+    }
+
+    // Notify the Finedge internal team independently.
+    try {
+      const internalTransporter = nodemailer.createTransport({
+        host: "smtpout.secureserver.net",
+        port: 465,
+        secure: true,
+        auth: {
+          user: process.env.EMAIL_USER,
+          pass: process.env.EMAIL_PASS
+        }
+      });
+
+      await internalTransporter.sendMail({
+        from: `"Finedge Training Institute" <${process.env.EMAIL_USER}>`,
+        to: [
+          "info@finedgetraininginstitute.com",
+          "coordinator@finedgetraininginstitute.com",
+          "gunjan.verma@finedgetraininginstitute.com"
+        ],
+        subject: `New Counselling Booking - ${full_name.trim()}`,
+        text:
+          `A new Finedge counselling appointment has been confirmed.\n\n` +
+          `Candidate: ${full_name.trim()}\n` +
+          `Mobile: ${mobile.trim()}\n` +
+          `Email: ${email.trim()}\n` +
+          `Programme: ${programme.trim()}\n` +
+          `Qualification: ${qualification.trim()}\n` +
+          `Career goal: ${career_goal.trim()}\n` +
+          `Date: ${appointmentDate}\n` +
+          `Time: ${appointmentTime} IST\n` +
+          `Booking reference: ${bookingId}\n` +
+          `Google Meet: ${meetLink}\n\n` +
+          `Regards,\nFinedge Training Institute`
+      });
+    } catch (internalEmailError) {
+      console.error(
+        "Internal booking notification error:",
+        internalEmailError.message
       );
     }
 

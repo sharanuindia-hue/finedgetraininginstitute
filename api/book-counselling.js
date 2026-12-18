@@ -370,7 +370,69 @@ module.exports = async function handler(req, res) {
       minute: "2-digit",
       hour12: true
     }).format(startDate);
-        // Send WhatsApp confirmation independently.
+ 
+    // Send confirmed counselling booking to TeleCRM.
+    // CRM errors must not affect the confirmed booking.
+    try {
+      const telecrmToken = process.env.TELECRM_API_TOKEN;
+
+      if (!telecrmToken) {
+        console.error("TeleCRM skipped: token is not configured.");
+      } else {
+        const phoneDigits = mobile.replace(/\D/g, "");
+        const telecrmPhone =
+          phoneDigits.length === 10 ? `91${phoneDigits}` : phoneDigits;
+
+        const telecrmResponse = await fetch(
+          "https://next-api.telecrm.in/enterprise/6ac8e9112258f1f88c410b7b/autoupdatelead",
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${telecrmToken}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              fields: {
+                name: full_name.trim(),
+                phone: telecrmPhone,
+                email: email.trim().toLowerCase(),
+                program_interested_in: programme.trim(),
+                last_qualification: qualification.trim(),
+                why_do_you_want_to_join: career_goal.trim()
+              }
+            }),
+            signal: AbortSignal.timeout(8000)
+          }
+        );
+
+        const telecrmBody = await telecrmResponse.text();
+
+        if (!telecrmResponse.ok) {
+          console.error(
+            "TeleCRM API failed:",
+            telecrmResponse.status,
+            telecrmBody.slice(0, 500)
+          );
+        } else {
+          let result;
+          try {
+            result = JSON.parse(telecrmBody);
+          } catch {
+            result = null;
+          }
+
+          console.log("TeleCRM response:", {
+            status: result?.status,
+            uniqueIdentifier: result?.uniqueIdentifier,
+            errorMessage: result?.errorMessage
+          });
+        }
+      }
+    } catch (telecrmError) {
+      console.error("TeleCRM integration error:", telecrmError.message);
+    }
+
+    // Send WhatsApp confirmation independently.
     try {
       const digits = mobile.replace(/\D/g, "");
 

@@ -420,7 +420,7 @@ module.exports = async function handler(req, res) {
     // Send candidate email confirmation independently.
     try {
       const transporter = nodemailer.createTransport({
-        host: "smtp.titan.email",
+        host: "smtpout.secureserver.net",
        port: 465,
 secure: true,
         auth: {

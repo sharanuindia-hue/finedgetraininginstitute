@@ -3,6 +3,19 @@ import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+function escapeHtml(value = "") {
+  return String(value).replace(/[&<>"']/g, (char) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    };
+    return entities[char];
+  });
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -12,92 +25,103 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, phone, message, program, source } = req.body;
+    const { name, email, phone, message, program } = req.body || {};
 
     if (!name || !email || !phone || !message) {
       return res.status(400).json({
         success: false,
-        message: "Missing fields"
+        message: "Missing required fields"
       });
     }
 
-    // ADMIN EMAIL
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safePhone = escapeHtml(phone);
+    const safeMessage = escapeHtml(message);
+    const safeProgram = escapeHtml(program || "-");
+
+    /* ================= ADMIN EMAIL ================= */
+
     await resend.emails.send({
       from: "FinEdge <info@finedgetraininginstitute.com>",
       to: ["info@finedgetraininginstitute.com"],
       reply_to: email,
-      subject: "New Contact Form Submission",
+      subject: "New Website Enquiry",
       html: `
-        <h3>Contact Details</h3>
-        <p><b>Name:</b> ${name}</p>
-        <p><b>Email:</b> ${email}</p>
-        <p><b>Phone:</b> ${phone}</p>
-        <p><b>Program:</b> ${program || "-"}</p>
-        <p><b>Source:</b> ${source || "Website Enquiry"}</p>
-        <p><b>Message:</b> ${message}</p>
+        <h3>New Website Enquiry</h3>
+        <p><b>Name:</b> ${safeName}</p>
+        <p><b>Email:</b> ${safeEmail}</p>
+        <p><b>Phone:</b> ${safePhone}</p>
+        <p><b>Program:</b> ${safeProgram}</p>
+        <p><b>Message:</b> ${safeMessage}</p>
+        <p><b>Source:</b> Website Contact Form</p>
       `
     });
 
-    // USER CONFIRMATION EMAIL
+    /* ================= USER CONFIRMATION EMAIL ================= */
+
     await resend.emails.send({
       from: "FinEdge <info@finedgetraininginstitute.com>",
       to: [email],
-      subject: "Application Received – FinEdge Training Institute",
+      subject: "Enquiry Received – Finedge Training Institute",
       html: `
-        <p>Dear ${name},</p>
-        <p>Thank you for contacting <b>FinEdge Training Institute</b>.</p>
-        <p>We have received your enquiry${program ? ` for <b>${program}</b>` : ""}.</p>
+        <p>Dear ${safeName},</p>
+        <p>Thank you for contacting <b>Finedge Training Institute</b>.</p>
+        <p>We have received your enquiry
+        ${program ? `for <b>${safeProgram}</b>` : ""}.</p>
         <p>Our team will get in touch with you shortly.</p>
         <br>
         <p>Warm regards,<br>
-        <b>FinEdge Training Institute</b><br>
+        <b>Finedge Training Institute</b><br>
         (A Unit of FinCareer Edtech Technologies Pvt. Ltd.)</p>
       `
     });
 
-    // TELECRM INTEGRATION
-    try {
-      const token = process.env.TELECRM_WEBSITE_API_TOKEN;
+    /* ================= TELECRM LEAD INTEGRATION ================= */
 
-      if (!token) {
-        throw new Error("TeleCRM website token is missing");
+    try {
+      const telecrmToken = process.env.TELECRM_WEBSITE_API_TOKEN;
+
+      if (!telecrmToken) {
+        throw new Error("TELECRM_WEBSITE_API_TOKEN is not configured");
       }
 
-      const crmResponse = await fetch(
+      const telecrmResponse = await fetch(
         "https://next-api.telecrm.in/enterprise/6ac8e9112258f1f88c410b7b/autoupdatelead",
         {
           method: "POST",
           headers: {
-            "Authorization": `Bearer ${token}`,
+            "Authorization": `Bearer ${telecrmToken}`,
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
             fields: {
-              name,
-              phone,
-              email,
-              ...(program ? { program_interested_in: program } : {})
+              name: String(name).trim(),
+              phone: String(phone).trim(),
+              email: String(email).trim()
             }
           })
         }
       );
 
-      const crmResult = await crmResponse.json();
+      const telecrmResult = await telecrmResponse.text();
 
-      if (!crmResponse.ok ||
-          !["Created", "Updated"].includes(crmResult.status)) {
+      if (!telecrmResponse.ok) {
         throw new Error(
-          crmResult.errorMessage || `TeleCRM HTTP ${crmResponse.status}`
+          `TeleCRM HTTP ${telecrmResponse.status}: ${telecrmResult}`
         );
       }
 
-      console.log("TeleCRM contact lead:", crmResult.status);
+      console.log("TeleCRM contact form response:", telecrmResult);
 
-    } catch (crmError) {
-      console.error("TELECRM CONTACT ERROR:", crmError.message);
+    } catch (telecrmError) {
+      console.error("TELECRM INTEGRATION ERROR:", telecrmError.message);
     }
 
-    return res.status(200).json({ success: true });
+    return res.status(200).json({
+      success: true,
+      message: "Enquiry submitted successfully"
+    });
 
   } catch (err) {
     console.error("CONTACT FORM ERROR:", err);

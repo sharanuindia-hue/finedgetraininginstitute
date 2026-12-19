@@ -647,6 +647,152 @@ footer{
   }
 }
 
+
+/* Mobile-only navigation and hero redesign. Desktop styles remain unchanged. */
+.mobile-menu-toggle{display:none}
+.mobile-hero-actions{display:none}
+
+@media (max-width:700px){
+  .top{display:none}
+  header{
+    position:relative;
+    top:auto;
+    min-height:0;
+    width:100%;
+    padding:16px 0 0;
+    margin:0;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+    gap:0;
+    border:0;
+    background:#fff;
+  }
+  header > a{
+    width:100%;
+    display:flex;
+    justify-content:flex-start;
+    padding:0 20px 12px;
+  }
+  .logo{width:min(230px,70vw);max-height:72px}
+  .header-partners{
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:4px 14px 15px;
+  }
+  .header-partners span{
+    white-space:normal;
+    text-align:center;
+    line-height:1.3;
+    font-size:13px;
+  }
+  .header-partners img{
+    width:min(100%,360px);
+    max-height:58px;
+    object-fit:contain;
+  }
+  .mobile-menu-toggle{
+    display:flex;
+    width:100%;
+    height:62px;
+    padding:0 22px;
+    margin:0;
+    border:0;
+    border-radius:0;
+    background:#263f98;
+    color:#fff;
+    align-items:center;
+    justify-content:flex-end;
+    flex-direction:column;
+    gap:5px;
+    cursor:pointer;
+  }
+  .mobile-menu-toggle span{
+    display:block;
+    width:29px;
+    height:3px;
+    background:#fff;
+    border-radius:3px;
+  }
+  .nav{
+    display:none;
+    width:100%;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:0;
+    padding:8px 18px 14px;
+    background:#263f98;
+    color:#fff;
+    font-size:15px;
+  }
+  .nav.is-open{display:flex}
+  .nav a,.nav .home-btn,.nav .cta{
+    display:flex;
+    width:100%;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:12px 10px;
+    border:0;
+    border-radius:4px;
+    color:#fff;
+    background:transparent;
+  }
+  .nav .cta{background:var(--gold);color:#102747;margin-top:5px}
+  .hero{
+    padding:58px 6% 38px;
+    background:linear-gradient(145deg,rgba(5,25,57,.96),rgba(16,63,120,.91)),linear-gradient(115deg,#071d3b,#1b65a8);
+    text-align:center;
+  }
+  .hero-in{
+    width:100%;
+    grid-template-columns:minmax(0,1fr);
+    gap:25px;
+  }
+  .hero-in > div:first-child{width:100%;text-align:center}
+  .eyebrow{font-size:12px;line-height:1.5;letter-spacing:1.2px}
+  .hero h1{
+    max-width:620px;
+    margin:18px auto;
+    font-size:clamp(32px,8vw,39px);
+    line-height:1.16;
+    overflow-wrap:normal;
+  }
+  .hero p{font-size:16px;line-height:1.65}
+  .pills{justify-content:center;gap:8px;margin-top:20px}
+  .pills span{font-size:12px;padding:9px 10px}
+  .mobile-hero-actions{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-top:26px;
+  }
+  .mobile-hero-actions a{
+    display:block;
+    width:100%;
+    padding:15px 16px;
+    border-radius:7px;
+    font-size:16px;
+    font-weight:bold;
+    text-align:center;
+  }
+  .mobile-enquire{background:#2459d3;color:#fff;border:1px solid #3974f2}
+  .mobile-explore{background:transparent;color:#fff;border:1px solid #dce8f7}
+  .lead{width:100%;min-width:0;padding:22px;text-align:left}
+  .whatsapp-float{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:10px 13px;font-size:12px}
+}
+@media (max-width:380px){
+  .header-partners img{width:94vw}
+  .hero{padding-left:5%;padding-right:5%}
+  .hero h1{font-size:31px}
+}
+
 </style>
 </head>
 
@@ -670,7 +816,11 @@ footer{
          alt="BFSI SSC, NSDC, Skill India and NCVET">
   </div>
 
-  <nav class="nav">
+  <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav class="nav" id="primary-navigation">
     <a class="home-btn" href="https://www.finedgetraininginstitute.com/">Home</a>
     <a href="#about">About</a>
     <a href="#programmes">Programmes</a>
@@ -694,6 +844,10 @@ footer{
         <span>Practical curriculum</span>
         <span>Mock interview support</span>
         <span>Career guidance</span>
+      </div>
+      <div class="mobile-hero-actions">
+        <a href="#booking" class="mobile-enquire">Enquire Now</a>
+        <a href="#programmes" class="mobile-explore">Explore Programmes</a>
       </div>
     </div>
 
@@ -1286,6 +1440,26 @@ form.addEventListener("submit", async function(event) {
   </svg>
   WhatsApp Us
 </a>
+
+<script>
+(function(){
+  const toggle = document.querySelector('.mobile-menu-toggle');
+  const nav = document.getElementById('primary-navigation');
+  if (!toggle || !nav) return;
+  toggle.addEventListener('click', function(){
+    const isOpen = nav.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+  });
+  nav.querySelectorAll('a').forEach(function(link){
+    link.addEventListener('click', function(){
+      nav.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      toggle.setAttribute('aria-label', 'Open navigation menu');
+    });
+  });
+})();
+</script>
 
 </body>
 </html>

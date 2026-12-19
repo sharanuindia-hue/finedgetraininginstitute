@@ -1042,6 +1042,60 @@ footer{
   .recognition-strip{display:block !important}
 }
 
+
+
+/* Mobile refinement: balance the logo header and centre the hero student. */
+.mobile-header-enquire{display:none}
+@media (max-width:700px){
+  header{
+    display:grid !important;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:10px;
+    padding:12px 16px 0 !important;
+  }
+  header > a:first-child{
+    grid-column:1;
+    grid-row:1;
+    width:auto;
+    min-width:0;
+    padding:0 0 10px !important;
+    align-items:center;
+  }
+  header .logo{width:min(205px,54vw);max-height:66px}
+  header .mobile-header-enquire{
+    display:inline-flex;
+    grid-column:2;
+    grid-row:1;
+    align-items:center;
+    justify-content:center;
+    white-space:nowrap;
+    padding:11px 14px;
+    margin:0 0 10px;
+    border-radius:7px;
+    background:#f2a93b;
+    border:1px solid #e5a035;
+    color:#102747;
+    font-size:13px;
+    font-weight:700;
+  }
+  header .mobile-menu-toggle{
+    grid-column:1 / -1;
+    grid-row:2;
+    width:calc(100% + 32px);
+    height:64px;
+    margin:0 -16px;
+  }
+  header .nav{grid-column:1 / -1;grid-row:3}
+  .hero{background-position:50% center !important}
+}
+@media (max-width:390px){
+  header .logo{width:min(185px,51vw)}
+  header .mobile-header-enquire{padding:10px 11px;font-size:12px}
+  .hero{background-position:50% center !important}
+}
+
 </style>
 </head>
 
@@ -1058,6 +1112,7 @@ footer{
          src="/assets/finedge-logo.png"
          alt="Finedge Training Institute">
   </a>
+  <a class="mobile-header-enquire" href="#booking">Enquire Now</a>
 
   <div class="header-partners desktop-header-partners">
     <span>Approved Training Partner of <strong>BFSI SSC</strong></span>

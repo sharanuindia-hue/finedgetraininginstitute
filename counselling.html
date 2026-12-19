@@ -1096,6 +1096,84 @@ footer{
   .hero{background-position:20% center !important}
 }
 
+
+
+/* Finedge premium visual system for the counselling landing page.
+   Scoped to the content sections; the approved hero, header and booking scripts stay intact. */
+:root{
+  --finedge-deep:#071d3b;
+  --finedge-blue:#173f8f;
+  --finedge-gold:#f2a93b;
+  --finedge-soft:#f3f6fb;
+  --finedge-border:#dce5f0;
+}
+.section:not(.hero){position:relative;isolation:isolate;}
+.section:not(.hero) .wrap{max-width:1160px;}
+.section:not(.hero) .head{margin-bottom:42px;}
+.section:not(.hero) .kicker{display:inline-flex;align-items:center;gap:9px;font-size:11px;letter-spacing:1.5px;color:#b87916;}
+.section:not(.hero) .kicker:before{content:"";display:inline-block;width:25px;height:2px;background:var(--finedge-gold);}
+.section:not(.hero) .head h2,.section:not(.hero) .about h2{font-family:Georgia,serif;font-size:clamp(28px,3.2vw,38px);line-height:1.18;letter-spacing:-.35px;color:var(--finedge-deep);}
+.section:not(.hero) .head p,.section:not(.hero) .about p{max-width:720px;margin-left:auto;margin-right:auto;color:#607087;line-height:1.8;}
+#about{background:linear-gradient(135deg,#fff 0%,#f5f8fc 100%);}
+#about .about{gap:clamp(28px,5vw,64px);}
+#about .about>div:first-child{padding:10px 0;}
+#about .panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#0b2b55,#071d3b);color:#fff;border:1px solid rgba(242,169,59,.45);border-left:5px solid var(--finedge-gold);border-radius:18px;padding:30px 32px;box-shadow:0 18px 42px rgba(7,29,59,.14);}
+#about .panel:after{content:"";position:absolute;width:170px;height:170px;right:-65px;top:-75px;border:1px solid rgba(242,169,59,.24);border-radius:50%;box-shadow:0 0 0 22px rgba(242,169,59,.05),0 0 0 44px rgba(242,169,59,.035);pointer-events:none;}
+#about .panel>b{position:relative;z-index:1;color:#ffd18a;font-size:17px;}
+#about .panel ul{position:relative;z-index:1;margin:16px 0 0;padding-left:20px;color:#e1eaf6;line-height:1.9;}
+#experience{background:linear-gradient(180deg,#edf3fa 0%,#f7f9fc 100%);}
+#experience .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+#experience .card{position:relative;overflow:hidden;min-height:205px;padding:27px 25px;background:linear-gradient(145deg,#102f59,#071d3b);border:1px solid rgba(242,169,59,.3);border-radius:16px;box-shadow:0 12px 28px rgba(7,29,59,.10);transition:transform .22s ease,box-shadow .22s ease;}
+#experience .card:after{content:"";position:absolute;right:-30px;bottom:-42px;width:115px;height:115px;border:1px solid rgba(242,169,59,.22);border-radius:50%;box-shadow:0 0 0 16px rgba(242,169,59,.04);}
+#experience .card:hover,#programmes .program:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(7,29,59,.16);}
+#experience .card b{color:#ffd18a;font-size:11px;letter-spacing:1.2px;}
+#experience .card h3{position:relative;z-index:1;color:#fff;font-size:19px;line-height:1.35;}
+#experience .card p{position:relative;z-index:1;color:#d4e0ef;font-size:14px;line-height:1.7;}
+#programmes{background:#fff;}
+#programmes .programs{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+#programmes .program{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:255px;padding:27px 25px;background:linear-gradient(160deg,#fff 0%,#f5f8fc 100%);border:1px solid var(--finedge-border);border-top:4px solid var(--finedge-gold);border-radius:15px;box-shadow:0 10px 26px rgba(7,29,59,.07);transition:transform .22s ease,box-shadow .22s ease;}
+#programmes .program small{display:inline-block;padding:7px 10px;border-radius:30px;background:#eaf1fb;color:#17468f;font-size:10px;letter-spacing:.8px;}
+#programmes .program h3{margin:17px 0 8px;color:var(--finedge-deep);font-family:Georgia,serif;font-size:20px;line-height:1.3;}
+#programmes .program p{flex:1;color:#617087;font-size:14px;line-height:1.7;}
+#programmes .program a{display:inline-flex;align-items:center;gap:6px;margin-top:16px;padding:10px 0;color:#17468f;font-size:13px;font-weight:800;border-bottom:2px solid var(--finedge-gold);}
+#programmes .program a:hover{color:#b87916;}
+#programmes .program:nth-child(3n+2){border-top-color:#2459a8;}
+#programmes .program:nth-child(3n){border-top-color:#0d755c;}
+.section.grey:not(#experience){background:linear-gradient(145deg,#071d3b 0%,#103f78 100%);}
+.section.grey:not(#experience) .head h2{color:#fff;}
+.section.grey:not(#experience) .head p{color:#d6e3f3;}
+.section.grey:not(#experience) .kicker{color:#ffd18a;}
+.steps{gap:18px;}
+.step{position:relative;overflow:hidden;padding:28px 25px;background:rgba(255,255,255,.98);border:1px solid rgba(242,169,59,.45);border-radius:15px;box-shadow:0 14px 30px rgba(0,0,0,.14);}
+.step>b{width:42px;height:42px;background:var(--finedge-gold);color:#102747;font-size:17px;font-weight:800;}
+.step h3{color:var(--finedge-deep);font-size:19px;}
+.step p{color:#5e6f85;font-size:14px;}
+.booking{background:linear-gradient(145deg,#eef3f9,#f8fafc);}
+.booking .booking-copy{background:linear-gradient(145deg,#102f59,#071d3b);border:1px solid rgba(242,169,59,.4);border-radius:16px;box-shadow:0 16px 38px rgba(7,29,59,.15);}
+.booking .booking-copy .eyebrow{color:#ffd18a;}
+.booking .booking-copy h2{font-family:Georgia,serif;line-height:1.2;}
+.booking .form-card{border:1px solid #d9e3ef;border-radius:16px;box-shadow:0 16px 38px rgba(7,29,59,.09);}
+.booking .form-card button{border-radius:9px;background:linear-gradient(100deg,#f2a93b,#ffd078);box-shadow:0 7px 16px rgba(160,105,24,.18);}
+footer{background:#04152d;border-top:3px solid var(--finedge-gold);}
+@media(max-width:800px){
+ #experience .cards,#programmes .programs{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:580px){
+ .section:not(.hero){padding:48px 5%;}
+ .section:not(.hero) .head{margin-bottom:28px;}
+ .section:not(.hero) .head h2,.section:not(.hero) .about h2{font-size:29px;line-height:1.2;}
+ #about .about{gap:24px;}
+ #about .panel{padding:24px 21px;border-radius:15px;}
+ #experience .cards,#programmes .programs,.steps{grid-template-columns:1fr;gap:14px;}
+ #experience .card{min-height:0;padding:23px 21px;border-radius:14px;}
+ #programmes .program{min-height:0;padding:23px 21px;border-radius:14px;}
+ .step{padding:23px 21px;border-radius:14px;}
+ .booking .booking-copy,.booking .form-card{border-radius:14px;}
+}
+@media(prefers-reduced-motion:reduce){
+ #experience .card,#programmes .program{transition:none;}
+}
+
 </style>
 </head>
 

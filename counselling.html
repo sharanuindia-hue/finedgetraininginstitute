@@ -496,6 +496,157 @@ footer{
   }
 }
 
+
+
+/* Mobile layout corrections: preserve desktop styling and booking behaviour */
+@media (max-width: 700px) {
+  .top {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 10px 14px;
+    line-height: 1.35;
+  }
+  .top span {
+    display: none;
+  }
+
+  header {
+    position: relative;
+    min-height: 0;
+    width: 100%;
+    padding: 16px 14px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 14px;
+  }
+
+  header > a {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .logo {
+    display: block;
+    width: min(205px, 68vw);
+    max-width: 100%;
+    max-height: 76px;
+  }
+
+  .header-partners {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .header-partners span {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    font-size: 13px;
+  }
+
+  .header-partners img {
+    display: block;
+    width: min(270px, 82vw);
+    max-width: 100%;
+    max-height: 58px;
+  }
+
+  .nav {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 10px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .nav a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 9px 11px;
+    white-space: normal;
+  }
+
+  .nav .home-btn {
+    padding: 9px 13px;
+  }
+
+  .nav .cta {
+    padding: 10px 14px;
+  }
+
+  .hero {
+    padding: 42px 6%;
+  }
+
+  .hero-in {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .hero h1 {
+    font-size: clamp(32px, 8.5vw, 38px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .hero p {
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .lead {
+    width: 100%;
+    min-width: 0;
+    padding: 22px;
+  }
+
+  .whatsapp-float {
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    padding: 10px 13px;
+    gap: 7px;
+    font-size: 12px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .whatsapp-float .wa-icon {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .nav a {
+    padding: 8px 9px;
+  }
+  .hero h1 {
+    font-size: 31px;
+  }
+  .whatsapp-float {
+    padding: 9px 11px;
+  }
+}
+
 </style>
 </head>
 

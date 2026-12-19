@@ -79,6 +79,15 @@ document.querySelectorAll(".payNowBtn").forEach(button => {
 
 </script>
 
+  <style>
+    /* Keep the desktop hero CTA unchanged; use the counselling link on mobile only. */
+    .hero-book-mobile { display: none !important; }
+    @media (max-width: 767.98px) {
+      .hero-enquire-desktop { display: none !important; }
+      .hero-book-mobile { display: inline-block !important; }
+    }
+  </style>
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <!-- Favicon -->
@@ -340,9 +349,14 @@ document.querySelectorAll(".payNowBtn").forEach(button => {
 
       <!-- Buttons -->
       <div class="d-flex flex-column flex-sm-row justify-content-center">
-        <a href="#contactModal" class="btn btn-primary hero-btn mr-sm-3 mb-3 mb-sm-0" data-toggle="modal"
+        <!-- Desktop: retain the existing Enquire Now action -->
+        <a href="#contactModal" class="btn btn-primary hero-btn mr-sm-3 mb-3 mb-sm-0 hero-enquire-desktop" data-toggle="modal"
           data-target="#contactModal">
           Enquire Now
+        </a>
+        <!-- Mobile only: direct link to the counselling page -->
+        <a href="https://www.finedgetraininginstitute.com/counselling.html" class="btn btn-primary hero-btn mr-sm-3 mb-3 mb-sm-0 hero-book-mobile">
+          Book Counselling
         </a>
         <a href="#programs" class="btn btn-outline-light hero-btn">
           Explore Programs

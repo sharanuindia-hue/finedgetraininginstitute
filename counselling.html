@@ -979,6 +979,69 @@ footer{
   header .nav, header .nav.is-open { width:100%; margin:0; border:0; border-radius:0; background:#263f98; }
 }
 
+
+/* Scrolling affiliations and startup-recognition strip */
+.recognition-strip{
+  width:100%;
+  overflow:hidden;
+  background:#f3f6fb;
+  border-bottom:1px solid #dce5f1;
+  padding:12px 0;
+}
+.recognition-track{
+  display:flex;
+  width:max-content;
+  align-items:center;
+  animation:finedge-recognition-scroll 34s linear infinite;
+}
+.recognition-set{
+  display:flex;
+  flex:0 0 auto;
+  align-items:center;
+  gap:26px;
+  padding-right:26px;
+  white-space:nowrap;
+}
+.recognition-item{
+  color:#263f68;
+  font-size:13px;
+  font-weight:600;
+}
+.recognition-item strong{color:#163f8f;font-weight:800}
+.recognition-separator{color:#d49a32;font-size:16px}
+.recognition-set img{
+  display:block;
+  width:190px;
+  max-height:42px;
+  object-fit:contain;
+}
+.recognition-strip:hover .recognition-track{animation-play-state:paused}
+@keyframes finedge-recognition-scroll{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+@media(max-width:700px){
+  .recognition-strip{padding:10px 0}
+  .recognition-set{gap:18px;padding-right:18px}
+  .recognition-item{font-size:12px}
+  .recognition-set img{width:155px;max-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .recognition-track{animation:none}
+  .recognition-set[aria-hidden="true"]{display:none}
+}
+
+
+/* Preserve desktop header exactly; scrolling recognition strip is mobile-only */
+@media (min-width:701px){
+  .recognition-strip{display:none !important}
+  .desktop-header-partners{display:flex !important}
+}
+@media (max-width:700px){
+  .desktop-header-partners{display:none !important}
+  .recognition-strip{display:block !important}
+}
+
 </style>
 </head>
 
@@ -996,10 +1059,9 @@ footer{
          alt="Finedge Training Institute">
   </a>
 
-  <div class="header-partners">
+  <div class="header-partners desktop-header-partners">
     <span>Approved Training Partner of <strong>BFSI SSC</strong></span>
-    <img src="/assets/partner-logos.png"
-         alt="BFSI SSC, NSDC, Skill India and NCVET">
+    <img src="/assets/partner-logos.png" alt="Finedge affiliation and ecosystem partner logos">
   </div>
 
   <button class="mobile-menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="primary-navigation">
@@ -1014,6 +1076,29 @@ footer{
     <a class="cta" href="#booking">Free Counselling</a>
   </nav>
 </header>
+
+<section class="recognition-strip" aria-label="Affiliations and startup recognition">
+  <div class="recognition-track">
+    <div class="recognition-set">
+      <span class="recognition-item">Affiliated to <strong>BFSI SSC</strong></span>
+      <span class="recognition-separator">✦</span>
+      <span class="recognition-item"><strong>DPIIT</strong> Recognised Startup</span>
+      <span class="recognition-separator">✦</span>
+      <span class="recognition-item"><strong>Government of Karnataka</strong> Recognised Startup</span>
+      <span class="recognition-separator">✦</span>
+      <img src="/assets/partner-logos.png" alt="Finedge affiliation and ecosystem partner logos">
+    </div>
+    <div class="recognition-set" aria-hidden="true">
+      <span class="recognition-item">Affiliated to <strong>BFSI SSC</strong></span>
+      <span class="recognition-separator">✦</span>
+      <span class="recognition-item"><strong>DPIIT</strong> Recognised Startup</span>
+      <span class="recognition-separator">✦</span>
+      <span class="recognition-item"><strong>Government of Karnataka</strong> Recognised Startup</span>
+      <span class="recognition-separator">✦</span>
+      <img src="/assets/partner-logos.png" alt="">
+    </div>
+  </div>
+</section>
 
 <section class="hero">
   <div class="hero-in">

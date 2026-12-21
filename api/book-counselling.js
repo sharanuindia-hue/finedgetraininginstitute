@@ -335,6 +335,43 @@ module.exports = async function handler(req, res) {
       throw new Error("Google Meet link was not generated");
     }
 
+    // Configure the Calendar-created Meet space for open access.
+    const meetingCode = new URL(meetLink).pathname.split("/").filter(Boolean)[0];
+    if (!meetingCode || !/^[a-z]+-[a-z]+-[a-z]+$/.test(meetingCode)) {
+      throw new Error("Invalid Google Meet meeting code");
+    }
+
+    const meetHeaders = {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      "Content-Type": "application/json"
+    };
+
+    // Meeting codes are aliases for GET only; resolve the canonical space ID.
+    const spaceResponse = await fetch(
+      `https://meet.googleapis.com/v2/spaces/${encodeURIComponent(meetingCode)}`,
+      { headers: meetHeaders, signal: AbortSignal.timeout(8000) }
+    );
+    const space = await spaceResponse.json();
+    if (!spaceResponse.ok || !/^spaces\/[A-Za-z0-9_-]+$/.test(space.name || "")) {
+      console.error("Meet space lookup failed:", spaceResponse.status, space.error?.message);
+      throw new Error("Could not retrieve Google Meet space");
+    }
+
+    const accessResponse = await fetch(
+      `https://meet.googleapis.com/v2/${space.name}?updateMask=config.accessType`,
+      {
+        method: "PATCH",
+        headers: meetHeaders,
+        body: JSON.stringify({ config: { accessType: "OPEN" } }),
+        signal: AbortSignal.timeout(8000)
+      }
+    );
+    const accessResult = await accessResponse.json();
+    if (!accessResponse.ok || accessResult.config?.accessType !== "OPEN") {
+      console.error("Meet access update failed:", accessResponse.status, accessResult.error?.message);
+      throw new Error("Could not enable open Google Meet access");
+    }
+
     // Confirm the booking in Supabase.
     const confirmation = await fetch(
       `${base}/counselling_bookings?id=eq.${encodeURIComponent(bookingId)}`,

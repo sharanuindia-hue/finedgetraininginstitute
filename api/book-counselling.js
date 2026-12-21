@@ -524,12 +524,12 @@ module.exports = async function handler(req, res) {
 
       await internalTransporter.sendMail({
         from: `"Finedge Training Institute" <${process.env.EMAIL_USER}>`,
-        to: [
-          "info@finedgetraininginstitute.com",
-          "coordinator@finedgetraininginstitute.com",
-          "gunjan.verma@finedgetraininginstitute.com"
-          "pushpa.teenapur@finedgetraininginstitute.com"
-        ],
+       to: [
+  "info@finedgetraininginstitute.com",
+  "coordinator@finedgetraininginstitute.com",
+  "gunjan.verma@finedgetraininginstitute.com",
+  "pushpa.teenapur@finedgetraininginstitute.com"
+],
         subject: `New Counselling Booking - ${full_name.trim()}`,
         text:
           `A new Finedge counselling appointment has been confirmed.\n\n` +

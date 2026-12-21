@@ -31,7 +31,8 @@ module.exports = async function handler(req, res) {
     response_type: "code",
     scope: [
       "https://www.googleapis.com/auth/calendar.freebusy",
-      "https://www.googleapis.com/auth/calendar.events.owned"
+      "https://www.googleapis.com/auth/calendar.events.owned",
+      "https://www.googleapis.com/auth/meetings.space.settings"
     ].join(" "),
     access_type: "offline",
     prompt: "consent",

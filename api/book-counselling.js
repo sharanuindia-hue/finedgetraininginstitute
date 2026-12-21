@@ -528,6 +528,7 @@ module.exports = async function handler(req, res) {
           "info@finedgetraininginstitute.com",
           "coordinator@finedgetraininginstitute.com",
           "gunjan.verma@finedgetraininginstitute.com"
+          "pushpa.teenapur@finedgetraininginstitute.com"
         ],
         subject: `New Counselling Booking - ${full_name.trim()}`,
         text:

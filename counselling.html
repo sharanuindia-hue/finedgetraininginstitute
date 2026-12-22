@@ -85,13 +85,42 @@ main{display:block}.hero{background:var(--paper);padding:30px 0 34px;border-bott
 .sticky-booking{display:none}
 @media(max-width:760px){.visual-panel{min-height:300px}.hero-copy{padding-top:76px;padding-bottom:18px}.hero h1{font-size:clamp(30px,7.5vw,39px)}.booking-progress{margin-bottom:16px;padding-bottom:12px}.booking-progress>div{font-size:11px;gap:4px}.booking-progress span{width:22px;height:22px;flex-basis:22px}.booking-panel h3{font-size:18px}.booking-panel .grid{grid-template-columns:1fr}.form-card{padding:20px 15px}.sticky-booking:not([hidden]){display:flex;position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 20px #10264122;border-top:1px solid #dce2e9;align-items:center;justify-content:space-between;gap:12px}.sticky-booking span{font-size:12px;font-weight:700;line-height:1.35}.sticky-booking .cta{background:#0b376c;flex:1;max-width:235px;min-height:44px}.sticky-enabled footer{padding-bottom:85px}}
 
+
+/* Mobile polish: separate photograph from text and prioritise booking. */
+.nav .cta{background:#1556a0;color:#fff}
+.nav .cta:hover{background:#10457e;text-decoration:none}
+@media(max-width:760px){
+  .masthead{min-height:58px;gap:8px;flex-wrap:wrap;padding:6px 0 4px}
+  .brand img{width:125px;height:42px}
+  .nav{margin-left:auto}.nav .cta{min-height:40px;padding:8px 12px;font-size:12px}
+  .partner-mark{display:flex;order:3;width:100%;margin:0;padding:5px 0 3px;border-left:0;border-top:1px solid #e7e9eb;justify-content:center;gap:8px}
+  .partner-mark span{display:block;font-size:9px;max-width:100px;line-height:1.2}
+  .partner-mark img{width:138px;height:30px;object-fit:contain}
+  .visual-panel{min-height:0;display:flex;flex-direction:column;background:#071d3b;overflow:hidden}
+  .visual-panel::before,.visual-panel::after{display:none}
+  .hero-photo{display:block;width:100%;height:clamp(112px,32vw,180px);object-fit:cover;object-position:28% 29%}
+  .hero-copy{padding:13px 18px 15px;max-width:none;background:linear-gradient(180deg,#102e50,#071d3b);justify-content:flex-start}
+  .eyebrow{font-size:10px;padding-bottom:3px;margin-bottom:6px}
+  .hero h1{font-size:clamp(27px,7vw,36px);line-height:1.08;margin-bottom:8px;text-shadow:none}
+  .hero .intro{font-size:13px;line-height:1.45;margin-bottom:9px;text-shadow:none}
+  .session-line{font-size:11px;gap:4px 8px;margin:0}
+  .hero-copy .cta{display:none}
+  .form-card{margin:0 12px;padding:17px 14px 16px}
+  .form-card h2{font-size:22px;line-height:1.2}
+  .form-subtitle{margin-bottom:12px}
+  .booking-progress{margin-bottom:12px;padding-bottom:10px}
+  .booking-panel>p:not(.note){margin-bottom:12px}
+  .sticky-booking .cta{background:#1556a0}
+  #booking{scroll-margin-top:10px}
+}
+
 </style>
 </head>
 <body>
 <header><div class="wrap masthead">
 <a class="brand" href="https://www.finedgetraininginstitute.com/"><img src="https://www.finedgetraininginstitute.com/assets/finedge-logo.png" alt="Finedge Training Institute"></a>
 <div class="partner-mark"><span>Training partner and ecosystem affiliations</span><img src="https://www.finedgetraininginstitute.com/assets/partner-logos.png" alt="Finedge affiliation and ecosystem partner logos"></div>
-<nav class="nav" id="primary-navigation" aria-label="Main navigation"><a href="https://www.finedgetraininginstitute.com/">Home</a><a href="#programmes">Programmes</a><a href="#learning">Learning</a><a class="cta" href="#booking">Book Free Counselling</a></nav>
+<nav class="nav" id="primary-navigation" aria-label="Main navigation"><a href="https://www.finedgetraininginstitute.com/">Home</a><a href="#programmes">Programmes</a><a href="#learning">Learning</a><a class="cta" href="#booking">Book Counselling</a></nav>
 </div></header>
 <main>
 <section class="hero"><div class="wrap hero-grid">
@@ -99,7 +128,7 @@ main{display:block}.hero{background:var(--paper);padding:30px 0 34px;border-bott
 <img class="hero-photo" src="https://www.finedgetraininginstitute.com/assets/finedge-mobile-hero.png" alt="Young professionals in a corporate setting" fetchpriority="high">
 <div class="hero-copy"><p class="eyebrow">Free Career Counselling</p><h1 id="hero-title">Build your future in banking &amp; finance.</h1><p class="intro">Explore career-focused professional programmes in Banking, Financial Services, Fintech &amp; AI, GST and Corporate Governance.</p><p class="session-line"><span>20-minute session</span><span>Google Meet</span><span>No booking fee</span></p><a class="cta" href="#booking">Book Your Free Session →</a></div>
 </article>
-<div class="form-card" id="booking"><h2>Reserve your free counselling slot</h2><p class="form-subtitle">Free 20-minute video consultation with a programme advisor.</p>
+<div class="form-card" id="booking"><h2>Book Your Free Counselling</h2><p class="form-subtitle">Free 20-minute video consultation with a programme advisor.</p>
 <form id="counsellingForm">
 <div class="booking-progress" aria-label="Booking progress">
  <div data-progress="1" aria-current="step"><span>1</span>Programme</div>
@@ -515,7 +544,7 @@ function view(n,focus=true){
   if(i===n)p.setAttribute("aria-current","step");else p.removeAttribute("aria-current");
  });
  sync();
- if(n===3)summary.textContent=date.value+" · "+(time.selectedOptions[0]?.textContent||"");
+ if(n===3)summary.textContent=new Date(date.value+"T00:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+" · "+(time.selectedOptions[0]?.textContent||"");
  if(focus)panels[n-1].querySelector("h3").focus({preventScroll:true});
 }
 function validSlot(){
@@ -551,7 +580,12 @@ document.querySelectorAll("[data-program]").forEach(link=>link.addEventListener(
 const sticky=document.getElementById("stickyBooking");
 if("IntersectionObserver" in window&&sticky){
  document.body.classList.add("sticky-enabled");
- new IntersectionObserver(entries=>{sticky.hidden=entries[0].isIntersecting;},{threshold:0}).observe(document.getElementById("booking"));
+ const bookingCard=document.getElementById("booking");
+ const updateSticky=()=>{sticky.hidden=bookingCard.getBoundingClientRect().bottom>0;};
+ new IntersectionObserver(updateSticky,{threshold:0}).observe(bookingCard);
+ window.addEventListener("scroll",updateSticky,{passive:true});
+ window.addEventListener("resize",updateSticky,{passive:true});
+ updateSticky();
 }
 })();
 </script>

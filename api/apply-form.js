@@ -9,7 +9,25 @@ export default async function handler(req, res) {
 
   try {
     const d = req.body;
+const safeUtm = (value, fallback = "-") =>
+  String(value || fallback)
+    .trim()
+    .slice(0, 150)
+    .replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
 
+const utm = {
+  source: safeUtm(d.utm_source, "direct"),
+  medium: safeUtm(d.utm_medium),
+  campaign: safeUtm(d.utm_campaign),
+  content: safeUtm(d.utm_content),
+  term: safeUtm(d.utm_term)
+};
     // Basic required validation
     if (
       !d.name ||
@@ -64,6 +82,12 @@ export default async function handler(req, res) {
         <p><b>Duration:</b> ${d.duration || "-"}</p>
         <p><b>Course Fee:</b> ${d.course_fee || "-"}</p>
         <p><b>Net Payable:</b> ${d.net_payable || "-"}</p>
+        <h4>Admission Source Tracking</h4>
+        <p><b>Source:</b> ${utm.source}</p>
+        <p><b>Medium:</b> ${utm.medium}</p>
+        <p><b>Campaign:</b> ${utm.campaign}</p>
+        <p><b>Content:</b> ${utm.content}</p>
+        <p><b>Term:</b> ${utm.term}</p>
       `
     });
 

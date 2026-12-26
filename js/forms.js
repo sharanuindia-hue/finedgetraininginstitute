@@ -1,3 +1,39 @@
+/* FINEDGE UTM TRACKING */
+const admissionUtm = (() => {
+  const params = new URLSearchParams(window.location.search);
+
+  const keys = [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term"
+  ];
+
+  const tracking = {};
+
+  keys.forEach(key => {
+    if (params.get(key)) {
+      tracking[key] = params.get(key).slice(0, 150);
+    }
+  });
+
+  try {
+    if (Object.keys(tracking).length > 0) {
+      sessionStorage.setItem(
+        "finedge_utm",
+        JSON.stringify(tracking)
+      );
+      return tracking;
+    }
+
+    return JSON.parse(
+      sessionStorage.getItem("finedge_utm") || "{}"
+    );
+  } catch {
+    return tracking;
+  }
+})();
 async function postData(url, data) {
   const res = await fetch(url, {
     method: "POST",
@@ -32,8 +68,8 @@ if (applyForm) {
   applyForm.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const data = Object.fromEntries(new FormData(applyForm));
-
+const data = Object.fromEntries(new FormData(applyForm));
+Object.assign(data, admissionUtm);
     try {
       const res = await fetch("/api/apply-form", {
         method: "POST",

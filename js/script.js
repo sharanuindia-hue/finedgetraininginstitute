@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // ✅ Razorpay Options
         const options = {
-          key: "rzp_live_SNvNkmgjRBXu3r",
+         key: "rzp_live_TpkRT0CBp34q1S",
           amount: order.amount,
           currency: "INR",
           name: "FINEDGE Training Institute",
@@ -331,28 +331,3 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 
-document.querySelectorAll(".payBtn").forEach(button => {
-
-  button.addEventListener("click", function () {
-
-    // Get amount from clicked button
-    const amount = Number(this.value) * 100; // convert to paisa
-
-    const options = {
-      key: "rzp_live_SNvNkmgjRBXu3r",
-      amount: amount,
-      currency: "INR",
-      name: "FinEdge Training Institute",
-      description: "Admission Fee",
-
-      handler: function (response) {
-        alert("Payment Successful: " + response.razorpay_payment_id);
-      }
-    };
-
-    const rzp = new Razorpay(options);
-    rzp.open();
-
-  });
-
-});

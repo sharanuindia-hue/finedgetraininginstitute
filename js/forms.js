@@ -34,6 +34,14 @@ const admissionUtm = (() => {
     return tracking;
   }
 })();
+/* AUTO OPEN ADMISSION FORM */
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("apply") === "1") {
+    $("#applyModal").modal("show");
+  }
+});
 async function postData(url, data) {
   const res = await fetch(url, {
     method: "POST",

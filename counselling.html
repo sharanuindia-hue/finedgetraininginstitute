@@ -241,6 +241,13 @@ main{display:block}.hero{background:var(--paper);padding:30px 0 34px;border-bott
   <details class="field full optional"><summary>Add your career goal (optional)</summary><div class="field"><label for="careerGoal">Your career goal</label><textarea id="careerGoal" rows="3" placeholder="Tell us briefly about your career goals"></textarea></div></details>
   <div hidden><textarea id="message" name="message" rows="3"
                         placeholder="Tell us briefly about your career goals"></textarea></div></div>
+   <label style="display:flex;align-items:flex-start;gap:10px;margin:16px 0;font-size:13px;cursor:pointer;">
+  <input type="checkbox"
+         id="whatsappRemindersOptIn"
+         name="whatsapp_reminders_opt_in"
+         style="width:18px;height:18px;flex-shrink:0;accent-color:#12834b;">
+  <span>I agree to receive counselling confirmations and appointment reminders from Finedge Training Institute via WhatsApp on my registered mobile number. (Optional)</span>
+</label>
   <div class="wizard-actions"><button type="button" class="wizard-back" data-back>← Back</button><button type="submit">Pay ₹99 &amp; Confirm →</button></div>
   <p class="note">Counselling fee: ₹99 total, paid through Razorpay. If you are debited but no appointment is confirmed, contact Finedge with the payment reference; do not pay again.</p>
   <p class="note">By submitting, you agree to be contacted by Finedge Training Institute regarding your enquiry. <a href="https://www.finedgetraininginstitute.com/privacy-policy.html" target="_blank" rel="noopener">Privacy policy</a> · <a href="https://www.finedgetraininginstitute.com/terms-and-conditions.html" target="_blank" rel="noopener">Terms</a></p>
@@ -527,7 +534,8 @@ form.addEventListener("submit",async function(event){
     qualification:document.getElementById("qualification").value,
     programme:document.getElementById("programme").value,
     career_goal:document.getElementById("message").value.trim()||"Not specified",
-    appointment_start:timeInput.value
+    appointment_start:timeInput.value,
+whatsapp_reminders_opt_in:document.getElementById("whatsappRemindersOptIn").checked
   };
   let saved;
   lockPayment(true);
